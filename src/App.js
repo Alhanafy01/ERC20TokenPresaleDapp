@@ -6,9 +6,9 @@ import './styles/global.css';
 
 import PresaleABI from './abis/Presale.json';
 import TokenABI from './abis/PlaceholderToken.json';
+import { loadConfig, isExpectedChain } from './config';
 
-const presaleAddress = "0xdD03C635cda87b1e8B4016142262C5e9B351CdEc";
-const tokenAddress = "0x54dB210F56Afa0dB6c249115d28A7Dfa133f7351";
+const { presaleAddress, tokenAddress, chainId: expectedChainId } = loadConfig();
 
 const App = () => {
   const [account, setAccount] = useState(null);
@@ -18,42 +18,52 @@ const App = () => {
   const [network, setNetwork] = useState(null);
 
   useEffect(() => {
-    if (window.ethereum) {
-      // Handle account changes
-      window.ethereum.on('accountsChanged', async (accounts) => {
-        if (accounts.length > 0) {
-          const provider = new ethers.providers.Web3Provider(window.ethereum);
-          const signer = provider.getSigner();
-          const presaleContract = new ethers.Contract(presaleAddress, PresaleABI.abi, signer);
-          
-          try {
-            const presaleOwner = await presaleContract.owner();
-            const isOwnerAccount = accounts[0].toLowerCase() === presaleOwner.toLowerCase();
-            
-            setAccount(accounts[0]);
-            setIsOwner(isOwnerAccount);
-          } catch (error) {
-            console.error('Error checking owner:', error);
-            setAccount(accounts[0]);
-            setIsOwner(false);
-          }
-        } else {
-          setAccount(null);
-          setIsOwner(false);
-        }
-      });
+    if (!window.ethereum) return undefined;
 
-      // Handle chain changes
-      window.ethereum.on('chainChanged', () => {
-        window.location.reload();
-      });
-    }
+    // Handle account changes
+    const handleAccountsChanged = async (accounts) => {
+      if (accounts.length === 0) {
+        setAccount(null);
+        setIsOwner(false);
+        setContracts({ presale: null, token: null });
+        return;
+      }
+
+      const provider = new ethers.providers.Web3Provider(window.ethereum);
+      const { chainId } = await provider.getNetwork();
+      if (!isExpectedChain(chainId, expectedChainId)) {
+        setAccount(null);
+        setIsOwner(false);
+        setContracts({ presale: null, token: null });
+        return;
+      }
+
+      const signer = provider.getSigner();
+      const presaleContract = new ethers.Contract(presaleAddress, PresaleABI.abi, signer);
+      const tokenContract = new ethers.Contract(tokenAddress, TokenABI.abi, signer);
+
+      try {
+        const presaleOwner = await presaleContract.owner();
+        setIsOwner(accounts[0].toLowerCase() === presaleOwner.toLowerCase());
+      } catch (error) {
+        console.error('Error checking owner:', error);
+        setIsOwner(false);
+      }
+      setAccount(accounts[0]);
+      setContracts({ presale: presaleContract, token: tokenContract });
+    };
+
+    // Handle chain changes
+    const handleChainChanged = () => {
+      window.location.reload();
+    };
+
+    window.ethereum.on('accountsChanged', handleAccountsChanged);
+    window.ethereum.on('chainChanged', handleChainChanged);
 
     return () => {
-      if (window.ethereum) {
-        window.ethereum.removeListener('accountsChanged', () => {});
-        window.ethereum.removeListener('chainChanged', () => {});
-      }
+      window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
+      window.ethereum.removeListener('chainChanged', handleChainChanged);
     };
   }, []);
 
@@ -85,6 +95,12 @@ const App = () => {
       setLoading(true);
       const provider = new ethers.providers.Web3Provider(window.ethereum);
       const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+
+      const connectedNetwork = await provider.getNetwork();
+      if (!isExpectedChain(connectedNetwork.chainId, expectedChainId)) {
+        alert(`Wrong network: connected to chain ${connectedNetwork.chainId}, expected chain ${expectedChainId}. Switch network in your wallet and try again.`);
+        return;
+      }
       const signer = provider.getSigner();
       
       // Debug logs
