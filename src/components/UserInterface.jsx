@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 import styles from '../styles/components/UserInterface.module.css';
+import { validateContribution } from '../utils/validation';
 
 const UserInterface = ({ contracts, account, setLoading: setGlobalLoading }) => {
   console.log('UserInterface Mounted - Initial Props:', { contracts, account });
@@ -152,8 +153,18 @@ const UserInterface = ({ contracts, account, setLoading: setGlobalLoading }) => 
 
   const handlePurchase = async () => {
     try {
-      if (!presaleInfo.isWhitelistedUser) {
+      if (presaleInfo.isWhitelistedRequired && !presaleInfo.isWhitelistedUser) {
         alert('You are not whitelisted for this presale');
+        return;
+      }
+
+      const amountError = validateContribution(
+        ethAmount,
+        presaleInfo.minContribution,
+        presaleInfo.maxContribution
+      );
+      if (amountError) {
+        alert(amountError);
         return;
       }
 
@@ -222,7 +233,6 @@ const UserInterface = ({ contracts, account, setLoading: setGlobalLoading }) => 
       {
     // user is whitelisted 
   
-    console.log('User Is Whitelisted Entered:', isWhitelistedUser);
 
   
   return (
