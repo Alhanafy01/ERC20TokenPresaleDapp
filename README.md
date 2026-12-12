@@ -43,7 +43,9 @@ The app uses these addresses unless overridden by environment variables (`src/co
 | Presale | `0xdD03C635cda87b1e8B4016142262C5e9B351CdEc` |
 | ERC-20 token (ABI file `PlaceholderToken.json`) | `0x54dB210F56Afa0dB6c249115d28A7Dfa133f7351` |
 
-Network: the repository states Sepolia (chain id 11155111) for these addresses, but this has not been checked against the chain here. The ABIs name the presale contract `SimplePresale` (from the `internalType` of its vesting struct).
+Network: Sepolia testnet (chain id 11155111). Both addresses are deployed contracts on Sepolia, checked on Etherscan on 12 Dec 2026. Their source code is not verified on Etherscan. Their last on-chain activity was in February 2025. The function selectors in their bytecode match the ABIs in `src/abis` one to one (see [docs/CONTRACT_INTERFACE.md](docs/CONTRACT_INTERFACE.md#selector-check-against-the-deployed-bytecode-12-dec-2026)). They are testnet contracts with no real value; the app has no mainnet configuration.
+
+The ABIs name the presale contract `SimplePresale` (from the `internalType` of its vesting struct).
 
 ## Setup
 
