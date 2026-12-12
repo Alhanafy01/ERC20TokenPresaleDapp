@@ -97,3 +97,14 @@ Constructor: `constructor(string name, string symbol, uint256 cap, uint256 initi
 Events: `Transfer`, `Approval`, `OwnershipTransferred`.
 
 Errors: the ERC-20 errors (`ERC20InsufficientBalance`, `ERC20InsufficientAllowance`, `ERC20InvalidSender`, `ERC20InvalidReceiver`, `ERC20InvalidApprover`, `ERC20InvalidSpender`), `ERC20ExceededCap`, `ERC20InvalidCap` and the Ownable errors. These names match OpenZeppelin Contracts v5 `ERC20`, `ERC20Capped` and `Ownable` (inference).
+
+## Selector check against the deployed bytecode (12 Dec 2026)
+
+Method: the function selectors were read from the runtime bytecode of the deployed contracts on Sepolia by looking for the `PUSH4 <selector> EQ` pattern of the Solidity function dispatcher, and compared with the 4-byte selectors computed from the ABI files with ethers v5. Because the extraction is pattern-based, it could in principle include a stray value or miss a selector; here both lists matched one to one.
+
+| Contract | Address | Functions in ABI | Selectors found in bytecode | ABI functions missing from bytecode | Bytecode selectors not in ABI |
+|----------|---------|------------------|-----------------------------|-------------------------------------|-------------------------------|
+| Presale | `0xdD03C635cda87b1e8B4016142262C5e9B351CdEc` | 32 | 32 | 0 | 0 |
+| Token | `0x54dB210F56Afa0dB6c249115d28A7Dfa133f7351` | 17 | 17 | 0 | 0 |
+
+So the external functions of the deployed contracts are exactly the functions in `src/abis`. This check covers function selectors only. It says nothing about events, errors, return types or behaviour, and the contracts' source is not verified on Etherscan.
