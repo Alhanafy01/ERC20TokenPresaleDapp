@@ -1,2 +1,8 @@
 node_modules
-node_modules
+/build
+/coverage
+
+# Local environment files (may contain RPC keys)
+.env
+.env.local
+.env.*.local
