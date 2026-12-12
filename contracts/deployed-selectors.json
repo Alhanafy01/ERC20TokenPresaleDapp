@@ -1,0 +1,21 @@
+{
+  "note": "Function selectors read from the runtime bytecode of the Sepolia deployments on 12 Dec 2026 by matching the PUSH4 <selector> EQ dispatcher pattern. Pattern-based: a stray value or a missed selector is possible.",
+  "chainId": 11155111,
+  "SimplePresale": {
+    "address": "0xdD03C635cda87b1e8B4016142262C5e9B351CdEc",
+    "selectors": [
+      "fb08f3a1", "fbf3aa21", "fc0c546a", "fc99b2c7", "e086e5ec", "e312da62", "e74f3fbb", "f2fde38b",
+      "aaffadf3", "b5c12f4d", "cf7f9ed0", "d0febe4c", "8da5cb5b", "9b19251a", "a56b94f3", "a9b3b1d1",
+      "7f649783", "7ff9b596", "8d3d6576", "8d6cc56d", "60219c7b", "715018a6", "7274f7fd", "7a0767d0",
+      "42e94c90", "548db174", "5c975abb", "5ed9ebfc", "05a30fee", "16c38b3c", "37b7b3aa", "3af32abf"
+    ]
+  },
+  "PlaceholderToken": {
+    "address": "0x54dB210F56Afa0dB6c249115d28A7Dfa133f7351",
+    "selectors": [
+      "8da5cb5b", "95d89b41", "a9059cbb", "dd62ed3e", "f2fde38b", "42966c68", "70a08231", "715018a6",
+      "8456cb59", "313ce567", "355274ea", "3f4ba83a", "40c10f19", "06fdde03", "095ea7b3", "18160ddd",
+      "23b872dd"
+    ]
+  }
+}
