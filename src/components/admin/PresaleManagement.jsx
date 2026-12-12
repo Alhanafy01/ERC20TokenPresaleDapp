@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 import styles from '../../styles/components/PresaleManagement.module.css';
+import { validateVestingConfig } from '../../utils/validation';
 
 const PresaleManagement = ({ contract, account, setLoading }) => {
   const [presaleInfo, setPresaleInfo] = useState({
@@ -80,6 +81,15 @@ const PresaleManagement = ({ contract, account, setLoading }) => {
   };
 
   const updateVestingConfig = async () => {
+    const vestingError = validateVestingConfig(
+      newTgePercentage,
+      newNumberOfIntervals,
+      newIntervalDuration
+    );
+    if (vestingError) {
+      alert(vestingError);
+      return;
+    }
     try {
       setLoading(true);
       const tx = await contract.updateVestingConfig(
@@ -135,10 +145,13 @@ const PresaleManagement = ({ contract, account, setLoading }) => {
   const UpdatePresalePrivatePublic = async () => {
     try {
       setLoading(true);
-      const tx = await contract.setWhitelistRequired(!presaleInfo.isWhitelistRequired);
+      const whitelistRequired = !presaleInfo.isWhitelistRequired;
+      const tx = await contract.setWhitelistRequired(whitelistRequired);
       await tx.wait();
       await fetchPresaleInfo();
-      alert(`Presale ${presaleInfo.isWhitelistRequired ? 'Require whitelisting(Private is confiured)' : 'Not require whitelisting (Public is configured)'} successfully!`);
+      alert(whitelistRequired
+        ? 'Whitelist is now required (private presale).'
+        : 'Whitelist is no longer required (public presale).');
     } catch (error) {
       console.error('Toggle presale state error:', error);
       alert('Failed to toggle presale state: ' + error.message);

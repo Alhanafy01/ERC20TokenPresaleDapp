@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 import styles from '../../styles/components/TokenManagement.module.css';
 
+const requireAddress = (value, label) => {
+  if (!ethers.utils.isAddress(value)) {
+    throw new Error(`${label} is not a valid address`);
+  }
+  return value;
+};
+
 const TokenManagement = ({ contract, account, setLoading }) => {
   const [tokenInfo, setTokenInfo] = useState({
     name: '',
@@ -58,7 +65,8 @@ const TokenManagement = ({ contract, account, setLoading }) => {
     try {
       setLoading(true);
       const amount = ethers.utils.parseEther(mintAmount);
-      const tx = await contract.mint(mintAddress || account, amount);
+      const recipient = mintAddress ? requireAddress(mintAddress, 'Recipient') : account;
+      const tx = await contract.mint(recipient, amount);
       await tx.wait();
       await fetchTokenInfo();
       setMintAmount('');
@@ -121,6 +129,10 @@ const TokenManagement = ({ contract, account, setLoading }) => {
 
   const handleTransferOwnership = async () => {
     try {
+      requireAddress(newOwner, 'New owner');
+      if (!window.confirm(`Transfer token ownership to ${newOwner}? This cannot be undone from this app.`)) {
+        return;
+      }
       setLoading(true);
       const tx = await contract.transferOwnership(newOwner);
       await tx.wait();
@@ -137,6 +149,7 @@ const TokenManagement = ({ contract, account, setLoading }) => {
 
   const handleApprove = async () => {
     try {
+      requireAddress(spender, 'Spender');
       setLoading(true);
       const amount = ethers.utils.parseEther(allowanceAmount);
       const tx = await contract.approve(spender, amount);
@@ -152,6 +165,7 @@ const TokenManagement = ({ contract, account, setLoading }) => {
 
   const handleCheckBalance = async () => {
     try {
+      requireAddress(balanceAddress, 'Address');
       const balance = await contract.balanceOf(balanceAddress);
       setBalance(ethers.utils.formatEther(balance));
     } catch (error) {
@@ -183,7 +197,7 @@ const TokenManagement = ({ contract, account, setLoading }) => {
           </div>
           <div className={styles.infoItem}>
             <label>Paused:</label>
-            <span>{tokenInfo.paused ? 'Yes' : 'No'}</span>
+            <span>Unknown (the token ABI has no paused() getter)</span>
           </div>
           <div className={styles.infoItem}>
             <label>Owner:</label>
@@ -227,8 +241,8 @@ const TokenManagement = ({ contract, account, setLoading }) => {
 
         <h3>Pause/Unpause Token</h3>
         <div className={styles.inputGroup}>
-          <button onClick={handlePause} disabled={tokenInfo.paused}>Pause Token</button>
-          <button onClick={handleUnpause} disabled={!tokenInfo.paused}>Unpause Token</button>
+          <button onClick={handlePause}>Pause Token</button>
+          <button onClick={handleUnpause}>Unpause Token</button>
         </div>
 
         <h3>Transfer Ownership</h3>
